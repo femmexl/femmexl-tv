@@ -119,6 +119,15 @@ dependencies {
     implementation libs.rtmp.client
     implementation libs.lottie
     implementation libs.material
+    // media3：上游从私有 aar 带入，CI 上缺失，这里显式声明（1.6.x 支持 minSdk 21）
+    implementation "androidx.media3:media3-exoplayer:1.6.1"
+    implementation "androidx.media3:media3-exoplayer-hls:1.6.1"
+    implementation "androidx.media3:media3-exoplayer-dash:1.6.1"
+    implementation "androidx.media3:media3-ui:1.6.1"
+    implementation "androidx.media3:media3-session:1.6.1"
+    implementation "androidx.media3:media3-datasource-okhttp:1.6.1"
+    implementation "androidx.media3:media3-extractor:1.6.1"
+    implementation "androidx.media3:media3-decoder:1.6.1"
     implementation libs.materialdesigncolors
     implementation libs.nanohttpd
     implementation libs.newpipeextractor
