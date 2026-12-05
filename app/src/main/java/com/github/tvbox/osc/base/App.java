@@ -83,13 +83,7 @@ public class App extends MultiDexApplication {
                 .setSupportDP(false)
                 .setSupportSP(false)
                 .setSupportSubunits(Subunits.MM);
-        // 修复 Android 14+：冷启动时 ScreenUtils 可能获取到竖屏宽度，导致 xdpi 计算错误、UI 变小
-        int screenWidth = AutoSizeConfig.getInstance().getScreenWidth();
-        int screenHeight = AutoSizeConfig.getInstance().getScreenHeight();
-        if (screenWidth < screenHeight) {
-            AutoSizeConfig.getInstance().setScreenWidth(screenHeight);
-            AutoSizeConfig.getInstance().setScreenHeight(screenWidth);
-        }
+        // 注：上游的 Android 14+ 竖屏修正补丁已移除——在 Android 5 老电视上会误判屏幕宽高导致 UI 错位
         PlayerHelper.init();
 
         // Delete Cache
