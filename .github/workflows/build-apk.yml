@@ -25,6 +25,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
           ./gradlew assembleArmeabiGenericNormalDebug assembleArmeabiGenericNormalRelease --no-daemon --stacktrace > build.log 2>&1 || FAIL=1
           tail -100 build.log
           if [ -n "$FAIL" ]; then
