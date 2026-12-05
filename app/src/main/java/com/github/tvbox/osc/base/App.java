@@ -98,7 +98,13 @@ public class App extends MultiDexApplication {
         dir = getExternalCacheDir();
         FileUtils.recursiveDelete(dir);*/
 
-        FileUtils.cleanPlayerCache();
+        // 清理播放器缓存是纯 IO，放到后台线程，避免阻塞首屏（Android 5 老设备尤其明显）
+        new Thread(() -> {
+            try {
+                FileUtils.cleanPlayerCache();
+            } catch (Throwable ignored) {
+            }
+        }, "femmexl-cache-clean").start();
 
         // Add JS support
         QuickJSLoader.init();
