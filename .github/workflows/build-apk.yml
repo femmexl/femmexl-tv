@@ -1,0 +1,64 @@
+name: Build femmexl tv APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build (armeabi + generic + normal)
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleArmeabiGenericNormalDebug assembleArmeabiGenericNormalRelease --no-daemon --stacktrace > build.log 2>&1 || FAIL=1
+          tail -100 build.log
+          if [ -n "$FAIL" ]; then
+            grep -nE "error:|FAILURE|Caused by|What went wrong|Execution failed" build.log | head -25 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+
+      - name: Sign and collect APKs
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_SDK_ROOT/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore femmexl.jks -alias femmexl -keyalg RSA -keysize 2048 -validity 10000 -storepass femmexl123 -keypass femmexl123 -dname "CN=femmexl tv, O=femmexl, C=CN"
+          mkdir -p out
+          find app/build/outputs/apk -name "*.apk" | while read -r f; do
+            base=$(basename "$f" .apk)
+            if echo "$f" | grep -q release; then
+              $BT/apksigner sign --ks femmexl.jks --ks-pass pass:femmexl123 --key-pass pass:femmexl123 --out "out/${base}-signed.apk" "$f"
+            else
+              cp "$f" "out/${base}.apk"
+            fi
+          done
+          ls -lh out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: femmexl-tv-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${${ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="tv-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" --title "femmexl tv $TAG" --notes "Android 5 (minSdk 21) arm32 build" || true
+          gh release upload "$TAG" out/*.apk --clobber || true
