@@ -48,7 +48,12 @@ jobs:
           cat local.properties
 
       - name: Build leanback release
-        run: ./gradlew assembleLeanbackRelease exportLeanbackReleaseApks --no-daemon --stacktrace 2>&1 | tail -80
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleLeanbackRelease exportLeanbackReleaseApks --no-daemon --stacktrace > build.log 2>&1 || BUILD_FAIL=1
+          tail -120 build.log
+          if [ -n "$BUILD_FAIL" ]; then echo "::error::gradle build failed"; exit 1; fi
 
       - name: List APKs
         if: always()
@@ -63,6 +68,15 @@ jobs:
             Release/apk/*.apk
             app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        env:
+          GH_TOKEN: *** secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="log-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" --title "build log $TAG" --notes "failed build log" || true
+          [ -f build.log ] && gh release upload "$TAG" build.log --clobber || true
 
       - name: Create release with APK
         if: success()
