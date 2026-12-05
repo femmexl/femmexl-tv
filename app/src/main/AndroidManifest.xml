@@ -4,7 +4,7 @@
     tools:ignore="ScopedStorage">
 
     <!-- tvbus/hook 的 aar 声明 minSdk 24；为兼容 Android 5(21) 强制放行，运行时若异常再单独处理 -->
-    <uses-sdk tools:overrideLibrary="com.tvbus.engine,com.fongmi.hook" />
+    <uses-sdk tools:overrideLibrary="com.tvbus.engine,com.fongmi.hook,com.bumptech.glide.integration.okhttp3" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
