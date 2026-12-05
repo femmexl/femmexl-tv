@@ -72,7 +72,7 @@ jobs:
       - name: Upload build log on failure
         if: failure()
         env:
-          GH_TOKEN: *** secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }}
         run: |
           TAG="log-$(date +%Y%m%d-%H%M%S)"
           gh release create "$TAG" --title "build log $TAG" --notes "failed build log" || true
