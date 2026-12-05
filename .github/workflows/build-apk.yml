@@ -48,18 +48,20 @@ jobs:
           cat local.properties
 
       - name: Build leanback release
-        run: ./gradlew assembleLeanbackRelease --no-daemon --stacktrace 2>&1 | tail -60
+        run: ./gradlew assembleLeanbackRelease exportLeanbackReleaseApks --no-daemon --stacktrace 2>&1 | tail -80
 
       - name: List APKs
         if: always()
-        run: find app/build/outputs -name "*.apk" -exec ls -lh {} \; || true
+        run: find . -name "*.apk" -not -path "*/intermediates/*" -exec ls -lh {} \; || true
 
       - name: Upload artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: misatv-tv-apk
-          path: app/build/outputs/apk/**/*.apk
+          name: femmexl-tv-apk
+          path: |
+            Release/apk/*.apk
+            app/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
       - name: Create release with APK
@@ -69,4 +71,4 @@ jobs:
         run: |
           TAG="build-$(date +%Y%m%d-%H%M%S)"
           gh release create "$TAG" --title "MisaTV TV build $TAG" --notes "auto build (minSdk 21, leanback)" || true
-          find app/build/outputs/apk -name "*.apk" -exec gh release upload "$TAG" {} --clobber \;
+          find Release/apk app/build/outputs/apk -name "*.apk" 2>/dev/null -exec gh release upload "$TAG" {} --clobber \;
